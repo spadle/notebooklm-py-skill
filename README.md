@@ -211,6 +211,225 @@ Claude:
 
 ---
 
+## Why Use This for Project Management?
+
+Most AI coding assistants forget everything between sessions. Your decisions, progress, blockers, and roadmap vanish the moment you close the terminal. This skill solves that.
+
+### The Core Problem
+
+```
+Monday:    "We decided to use Redis for caching because..."
+Wednesday: New Claude session. It has no idea what you decided or why.
+Friday:    You explain the same context for the third time.
+```
+
+### How This Skill Fixes It
+
+NotebookLM acts as your project's **persistent brain**. Every decision, progress update, and meeting note is stored, indexed, and queryable — across sessions, across days, across months.
+
+```
+Monday:    "Log decision: using Redis for caching because of pub/sub support"
+           → Saved as [DECISION] Caching Strategy
+
+Wednesday: "What caching strategy did we decide on?"
+           → Claude queries NotebookLM → "You chose Redis on Monday because..."
+
+Friday:    "Generate a progress report for the stakeholder meeting"
+           → Report auto-generated from all your tracked progress and decisions
+```
+
+### Key Benefits
+
+#### 1. Nothing Gets Lost
+
+Every piece of project context survives across Claude Code sessions. Decisions you made three weeks ago, blockers you resolved last sprint, the rationale behind your architecture — it's all there, queryable anytime.
+
+```
+You (3 weeks later): "Why did we switch from REST to GraphQL?"
+
+Claude: Queries [DECISION] API Strategy note →
+        "On March 5th, the team decided to switch to GraphQL because:
+         - Frontend needed flexible queries for the dashboard
+         - REST was causing over-fetching on mobile (3x bandwidth)
+         - The schema-first approach aligned with the new type system"
+```
+
+#### 2. Tracking Feeds Deliverables Automatically
+
+This is where it gets powerful. Your day-to-day tracking notes aren't just records — they become the **raw material** for polished deliverables. No more scrambling before a meeting to remember what happened.
+
+```
+Week 1:  [PROGRESS] Completed auth module, set up CI pipeline
+Week 2:  [PROGRESS] Built user dashboard, fixed 12 bugs
+Week 3:  [PROGRESS] Integrated payment system, load testing passed
+Week 4:  [DECISION] Switched to Redis, [BLOCKER] Third-party API down
+
+End of month: "Create a slide deck for the board meeting"
+
+→ Claude generates a presentation pulling from ALL your progress notes,
+  decisions, and resolved blockers — with accurate timelines and context.
+  No manual assembly required.
+```
+
+#### 3. Queryable Project History
+
+Instead of scrolling through Slack threads, email chains, or scattered docs, just ask:
+
+```
+"What were all the blockers we hit during Phase 2?"
+"List every architectural decision we've made this quarter"
+"Summarize what each team member accomplished last sprint"
+"What action items from the March 15 meeting are still open?"
+"How has our API design evolved since the initial spec?"
+```
+
+NotebookLM searches across ALL your sources and notes — meeting records, progress logs, decision docs, external references — and gives grounded answers with citations.
+
+#### 4. Zero Context Switching
+
+Traditional project management means juggling multiple tools:
+
+| Without This Skill | With This Skill |
+|---|---|
+| Open Jira to update tickets | "Update the roadmap, auth is done" |
+| Open Confluence to write meeting notes | "Log meeting notes: we discussed..." |
+| Open Google Slides to make a deck | "Generate a slide deck for Friday's demo" |
+| Open Notion to check decisions | "What did we decide about the database?" |
+| Open email to send a status update | "Generate a progress report and share the notebook" |
+
+Everything happens in your terminal, in the same session where you're writing code.
+
+#### 5. Lightweight but Structured
+
+This isn't trying to replace Jira for a 50-person team. It's designed for the way developers actually work — you're already in Claude Code writing code, so tracking should happen right there.
+
+```
+Heavy tools:   Create epic → create story → create subtask → update board → move card
+This skill:    "I finished the auth module, update the tracker"
+```
+
+The structured note conventions (`[ROADMAP]`, `[TASKS]`, `[PROGRESS]`) give you enough organization to stay on top of things without drowning in process.
+
+### Project Management Lifecycle — Full Example
+
+Here's a complete walkthrough of managing a project from start to finish:
+
+#### Phase 0: Project Setup
+```
+You: "I'm starting a food delivery app. Here's the PRD and the competitor
+      analysis. Set up the project."
+
+Claude:
+  → Creates notebook "Food Delivery App"
+  → Adds PRD and competitor PDF as sources
+  → Creates [ROADMAP] with 4 phases:
+      Phase 1: User & Restaurant Onboarding  (Target: Apr 15)
+      Phase 2: Order & Payment System         (Target: May 15)
+      Phase 3: Delivery Tracking              (Target: Jun 15)
+      Phase 4: Analytics & Admin Dashboard    (Target: Jul 15)
+  → Creates [TASKS] Phase 1 with initial breakdown
+```
+
+#### Phase 1: Active Development
+```
+Day 1:
+You: "Set up the monorepo with Next.js frontend and FastAPI backend"
+You: "Log progress — scaffolding complete, CI/CD pipeline configured"
+  → [PROGRESS] 2026-04-01: Project scaffolding and CI/CD setup complete
+
+Day 3:
+You: "We had a meeting with the restaurant team. They need bulk menu upload
+      via CSV. Log this and add it to the tasks."
+  → [MEETING] 2026-04-03 Restaurant Team Sync
+  → [TASKS] updated with "CSV bulk menu upload" added to Phase 1
+
+Day 5:
+You: "The Stripe API doesn't support our region. This is blocking payments."
+  → [BLOCKER] Stripe Regional Support — investigating alternatives
+
+Day 7:
+You: "Resolved the payment blocker — switching to PayMongo. Log the decision."
+  → [DECISION] Payment Gateway: PayMongo over Stripe
+    Reason: Stripe doesn't support PH region, PayMongo has local acquiring
+  → [BLOCKER] updated: RESOLVED — switched to PayMongo
+
+Day 10:
+You: "Auth module done, restaurant onboarding flow done. Update the roadmap."
+  → [ROADMAP] updated:
+      Phase 1: [x] Auth module [x] Restaurant onboarding [~] Menu management [ ] User profiles
+
+Day 14:
+You: "Phase 1 is wrapping up. Give me a status check."
+  → Claude queries all notes →
+    "Phase 1 is 75% complete. Remaining: user profiles and menu search.
+     1 blocker was resolved (payment gateway). 1 scope addition (CSV upload).
+     You're 1 day ahead of the April 15 target."
+```
+
+#### Phase 1 Close: Retrospective
+```
+You: "Phase 1 is done. Run the retro and create a report for the stakeholders."
+
+Claude:
+  → Queries all [PROGRESS], [BLOCKER], [DECISION], [MEETING] notes from Phase 1
+  → Creates [RETRO] Phase 1:
+      What went well: Fast onboarding flow, clean CI/CD setup
+      What didn't: Payment gateway surprise delayed by 2 days
+      Lesson learned: Validate third-party service regional support earlier
+  → Generates a PDF report summarizing Phase 1 achievements
+  → Generates a slide deck for stakeholder presentation
+  → Downloads both to local machine
+```
+
+#### Phase 2: Knowledge Compounds
+```
+You: "Starting Phase 2. What do we know about payment integration
+      from our research and the PayMongo decision?"
+
+Claude:
+  → Queries NotebookLM across all sources and notes
+  → "Based on the [DECISION] Payment Gateway note and the PRD:
+     - PayMongo supports GCash, Maya, and card payments
+     - You decided on PayMongo on April 5th due to regional support
+     - The PRD requires split payments for delivery + restaurant
+     - Competitor analysis shows GrabFood uses a similar model"
+
+  → All context is available instantly, no re-explanation needed
+```
+
+#### Cross-Phase: Generating Content Anytime
+```
+Week 6: "Create onboarding materials for two new developers joining Phase 3"
+  → Study guide generated from all project sources
+  → Flashcards covering key architecture decisions
+  → Quiz on API design and data models
+  → All downloaded as HTML files, ready to share
+
+Week 8: "The investor wants a project overview. Make a podcast-style summary."
+  → Audio overview generated from roadmap + progress notes
+  → Downloaded as WAV, investor listens on their commute
+
+Week 10: "Create an infographic showing our system architecture for the docs site"
+  → Infographic generated from architecture sources
+  → Downloaded as PNG, dropped into the documentation
+```
+
+### Comparing Approaches
+
+| Aspect | Scattered Notes | Jira/Linear | This Skill |
+|---|---|---|---|
+| **Setup time** | 0 min | 30-60 min | 2 min |
+| **Context switching** | High (multiple apps) | Medium (separate app) | None (same terminal) |
+| **Queryable history** | No | Limited search | Full RAG Q&A |
+| **Auto-generates reports** | No | No | Yes |
+| **Auto-generates slides** | No | No | Yes |
+| **Survives across sessions** | Depends on tool | Yes | Yes |
+| **Grounded in actual docs** | No | No | Yes |
+| **Works while coding** | No | No | Yes |
+| **Learning curve** | Low | High | Low |
+
+---
+
 ## How Auto-Activation Works
 
 The skill activates automatically when Claude detects relevant context in your conversation. No `/notebooklm` command needed — just describe what you need naturally.
