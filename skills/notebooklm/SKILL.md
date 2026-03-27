@@ -8,6 +8,39 @@ This skill enables Claude Code to use Google NotebookLM as a persistent project 
 
 **Prerequisite**: The `notebooklm` CLI must be installed globally (`pipx install notebooklm-py`) and authenticated (`notebooklm login`). Always set `PYTHONIOENCODING=utf-8` before CLI calls on Windows.
 
+## Critical: Claude Code Compatibility
+
+### Commands You Must NEVER Run via Bash
+The following command requires interactive stdin and a GUI browser — it will **hang indefinitely** if run via the Bash tool:
+
+```
+notebooklm login
+```
+
+**Why**: `login` launches a visible Chromium browser for Google OAuth and blocks on `input()` waiting for the user to press Enter. Claude Code's Bash tool cannot provide interactive stdin or interact with GUI windows.
+
+**What to do instead**: If authentication is missing or expired, instruct the user to run it themselves:
+> Your NotebookLM session is not authenticated. Please run this in your terminal:
+> `! notebooklm login`
+> Then try your request again.
+
+### Detecting Auth Failures
+If any CLI command returns an authentication error (e.g., "Not authenticated", "Login required", "401", "session expired"), do NOT attempt to run `notebooklm login`. Instead, tell the user to authenticate manually as described above.
+
+### Destructive Commands Require `-y` Flag
+Commands with delete/remove confirmations use `click.confirm()` which also blocks on stdin. Always append `--yes` or `-y` to bypass the interactive prompt:
+
+```bash
+notebooklm delete <notebook-id> --yes
+notebooklm source delete <source-id> --yes
+notebooklm note delete <note-id> --yes
+notebooklm artifact delete <artifact-id> --yes
+notebooklm share remove <email> --yes
+```
+
+### Long-Running Commands
+Generation commands (`generate audio`, `generate video`, `generate cinematic-video`) and `artifact wait` can take several minutes. Use `timeout: 300000` (5 min) or higher with the Bash tool, or prefer `artifact poll` for checking status without blocking.
+
 ## When to Activate
 
 Automatically consider using this skill when any of the following contexts are detected:
@@ -62,12 +95,12 @@ All commands use: `set PYTHONIOENCODING=utf-8 && notebooklm <command>`
 
 ### Session Management
 ```bash
-notebooklm login                          # Authenticate via browser (one-time)
+notebooklm login                          # ⚠️ USER ONLY — never run via Bash (interactive)
 notebooklm list                           # List all notebooks
 notebooklm use <notebook-id>              # Set active notebook (supports partial IDs)
 notebooklm status                         # Show current context
 notebooklm create "Project Name"          # Create new notebook
-notebooklm delete <notebook-id>           # Delete notebook
+notebooklm delete <notebook-id> --yes     # Delete notebook (--yes required in Claude Code)
 notebooklm rename <notebook-id> "New Name" # Rename notebook
 ```
 
@@ -80,7 +113,7 @@ notebooklm source add-drive <file-id> --title "T"  # Add Google Drive file
 notebooklm source list                             # List all sources
 notebooklm source get <source-id>                  # Get source details
 notebooklm source fulltext <source-id>             # Get indexed text content
-notebooklm source delete <source-id>               # Remove source
+notebooklm source delete <source-id> --yes          # Remove source (--yes required)
 notebooklm source refresh <source-id>              # Refresh URL/Drive source
 notebooklm source stale                            # Find sources needing refresh
 ```
@@ -149,7 +182,7 @@ notebooklm note list                               # List all notes
 notebooklm note create --title "Title" --content "..." # Create note
 notebooklm note get <note-id>                      # Read note content
 notebooklm note save --title "Title"               # Save chat as note
-notebooklm note delete <note-id>                   # Delete note
+notebooklm note delete <note-id> --yes             # Delete note (--yes required)
 ```
 
 ### Sharing
@@ -157,7 +190,7 @@ notebooklm note delete <note-id>                   # Delete note
 notebooklm share status                            # View sharing settings
 notebooklm share public --enable                   # Enable public link
 notebooklm share add <email> --permission editor   # Share with user
-notebooklm share remove <email>                    # Revoke access
+notebooklm share remove <email> --yes              # Revoke access (--yes required)
 ```
 
 ### Research
@@ -350,6 +383,8 @@ notebooklm ask "Summarize all progress updates from the last month"
 - Use timestamps in progress notes for chronological tracking
 
 ### Never Do
+- Run `notebooklm login` via Bash — it hangs (requires interactive browser + stdin)
+- Run delete/remove commands without the `--yes` / `-y` flag — they hang on confirmation prompts
 - Generate artifacts without confirming with the user first (they consume Google API quota)
 - Delete notebooks or sources without explicit user permission
 - Assume a notebook exists — always check with `notebooklm list` first
